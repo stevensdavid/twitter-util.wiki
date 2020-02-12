@@ -1,36 +1,168 @@
 # Report for assignment 3
 
-This is a template for your report. You are free to modify it as needed.
-It is not required to use markdown for your report either, but the report
-has to be delivered in a standard, cross-platform format.
-
 ## Project
 
-Name:
+Name: **Twitter Util**
 
-URL:
+URL: https://github.com/twitter/util/tree/master
 
-One or two sentences describing it
+This project includes a wide range of idiomatic, small, general purpose utility tools used for the Twitter platform.
 
 ## Onboarding experience
 
-Did it build and run as documented?
+> Did it build and run as documented?
+
+Yes.
     
-See the assignment for details; if everything works out of the box,
+> See the assignment for details; if everything works out of the box,
 there is no need to write much here. If the first project(s) you picked
 ended up being unsuitable, you can describe the "onboarding experience"
 for each project, along with reason(s) why you changed to a different one.
 
+> How easily can you build the project? Briefly describe if everything worked as documented or not:
+   * > Did you have to install a lot of additional tools to build the software?
+     * We only had to install a Scala compiler. A wrapper script was provided in the repository that would handle installation of the `sbt` build tool.
+
+   * > Were those tools well documented?
+     * The only relevant external tool is `sbt`, which is very well documented and has an intuitive API.
+
+   * > Were other components installed automatically by the build script?
+     * Yes. `sbt` abstracted away all dependency management.
+
+   * > Did the build conclude automatically without errors?
+     * The build passed without errors.
+    
+   * > How well do examples and tests run on your system(s)?
+     * All tests executed successfully without need of modification. 
+
+
+We also investigated a number of other projects. 
+The following had difficulties concerning the build process: 
+- lodash, a utility library for JavaScript. The package list was not complete, which has been an acknowledged bug in the software for more than half a year.
+- moshi, a utility to parse JSON in java. Problems compiling the project. 
+- licia, a utility library for JavaScript. There was no clear script for automated testing.
+- coala, a Python linter for various languages. Dependencies were not correctly listed in the requirements file, so it would not execute the test suite.
+- scipy, a utility library for Python. It had dependencies within both C and Fortran that were difficult to configure. (30 min+)
+
+The following were deemed too large, resulting in extremely long test execution times:
+- guava, a utility library for Java. Tests took around fifteen minutes.
+- sympy, a utility library for Python. Tests were aborted after half an hour...
+
 
 ## Complexity
+Lizard reports the following:
 
+
+
+```
+================================================
+  NLOC    CCN   token  PARAM  length  location
+------------------------------------------------
+    4653    317  14929      0    4835 empty@21-4855@./com/twitter/util/Local.scala
+      55     24    428      2      60 slice@425-484@./com/twitter/io/Buf.scala
+      82     23    759      2     127 write@48-174@./com/twitter/io/Buf.scala
+      41     18    283      2      41 collect@136-176@./com/twitter/util/Config.scala
+      34     15    242      1      41 link@852-892@./com/twitter/util/Promise.scala
+      39     15    187      1      44 equals@556-599@./com/twitter/io/Buf.scala
+      29     14    168      1      36 parse@225-260@./com/twitter/util/Duration.scala
+      10     14    122      1      11 floor@224-234@./com/twitter/util/Time.scala
+      29     13    235      1      35 raise@574-608@./com/twitter/util/Promise.scala
+      33     11    221      0      40 read@103-142@./com/twitter/io/Pipe.scala
+      25     11    217      1      32 detach@608-639@./com/twitter/util/Promise.scala
+      27     11    212      0      29 prepare@63-91@./com/twitter/concurrent/Broker.scala
+      17     11    188      1      22 continue@819-840@./com/twitter/util/Promise.scala
+      33     11    177      3      37 process@500-536@./com/twitter/io/Buf.scala
+      29     11    175      1      33 updateIfEmpty@786-818@./com/twitter/util/Promise.scala
+      32     11    171      0      39 read@20-58@./com/twitter/io/FutureReader.scala
+      35     11    157      0      57 allow@319-375@./com/twitter/concurrent/AsyncMeter.scala
+      19     11    155      1      26 forwardInterruptsTo@549-574@./com/twitter/util/Promise.scala
+      27     10    202      2      31 fail@181-211@./com/twitter/io/Pipe.scala
+      16     10    168      2      23 setInterruptHandler@510-532@./com/twitter/util/Promise.scala
+      16     10     94      1      22 factor@37-58@./com/twitter/util/StorageUnit.scala
+      34      9    273      2      37 register@192-228@./com/twitter/util/Event.scala
+      29      9    185      2      32 fastConcat@1296-1327@./com/twitter/io/Buf.scala
+      24      9    152      2      31 executeBatch@137-167@./com/twitter/util/BatchExecutor.scala
+      19      9    118      1      23 flip@229-251@./com/twitter/util/Activity.scala
+      21      9    113      1      30 equals@669-698@./com/twitter/io/Buf.scala
+      32      8    208      1      39 ipToOptionInt@32-70@./com/twitter/util/NetUtil.scala
+      21      8    141      1      35 resizeIfNeeded@275-309@./com/twitter/io/BufByteWriterImpl.scala
+      11      8    139      1      20 *@375-394@./com/twitter/util/Duration.scala
+      29      8    131      2      36 fail@171-206@./com/twitter/concurrent/AsyncQueue.scala
+      21      8    124      0      29 drain@134-162@./com/twitter/concurrent/AsyncQueue.scala
+      16      8    122      1      19 rmElem@43-61@./com/twitter/concurrent/Broker.scala
+      21      8    120      0      31 poll@69-99@./com/twitter/concurrent/AsyncQueue.scala
+      24      8    114      0      36 acquire@119-154@./com/twitter/concurrent/AsyncSemaphore.scala
+      21      8    108      1      22 ipv4DecimalToInt@70-91@./com/twitter/util/NetUtil.scala
+      23      8    100      1      36 offer@99-134@./com/twitter/concurrent/AsyncQueue.scala
+      11      8     93      1      11 apply@2093-2103@./com/twitter/util/Future.scala
+      18      8     82      0      28 quoteC@65-92@./com/twitter/conversions/StringOps.scala
+      11      8     79      1      15 *@394-408@./com/twitter/util/Duration.scala
+```
+
+| Function                                          | Person 1 | Person 2 | CCN<sub>person 1</sub> | CCN<sub>person 2</sub> | Lizard | NLOC |
+| ------------------------------------------------- | -------- | -------- | ---------------------- | ---------------------- | ------ | ---- |
+| floor@224-234@./com/twitter/util/Time.scala       | Felix    | Tommy    |                        |                        | 14     | 10   |
+| continue@819-840@./com/twitter/util/Promise.scala | Meng-Jin | David    |                        |                        | 11     | 17   |
+| parse@225-260@./com/twitter/util/Duration.scala   | Meng-Jin |          |                        |                        | 14     | 29   |
+| raise@574-608@./com/twitter/util/Promise.scala    | David    | Tommy    |                        |                        | 13     | 29   |
+| detach@608-639@./com/twitter/util/Promise.scala   |          | Felix    |                        |                        | 11     | 25   |
+
+### floor
 1. What are your results for ten complex functions?
    * Did all tools/methods get the same result?
    * Are the results clear?
 2. Are the functions just complex, or also long?
-3. What is the purpose of the functions?
-4. Are exceptions taken into account in the given measurements?
-5. Is the documentation clear w.r.t. all the possible outcomes?
+2. What is the purpose of the functions?
+3. Are exceptions taken into account in the given measurements?
+4. Is the documentation clear w.r.t. all the possible outcomes?
+
+### continue
+1. What are your results for ten complex functions?
+   * Did all tools/methods get the same result?
+   * Are the results clear?
+2. Are the functions just complex, or also long?
+2. What is the purpose of the functions?
+3. Are exceptions taken into account in the given measurements?
+4. Is the documentation clear w.r.t. all the possible outcomes?
+
+### parse
+1. What are your results for ten complex functions?
+   * Did all tools/methods get the same result?
+   * Are the results clear?
+2. Are the functions just complex, or also long?
+2. What is the purpose of the functions?
+3. Are exceptions taken into account in the given measurements?
+4. Is the documentation clear w.r.t. all the possible outcomes?
+
+### raise
+1. What are your results for ten complex functions?
+   * Did all tools/methods get the same result?
+   * Are the results clear?
+2. Are the functions just complex, or also long?
+2. What is the purpose of the functions?
+3. Are exceptions taken into account in the given measurements?
+4. Is the documentation clear w.r.t. all the possible outcomes?
+
+### detach
+1. What are your results for ten complex functions?
+   * Did all tools/methods get the same result?
+   * Are the results clear?
+2. Are the functions just complex, or also long?
+2. What is the purpose of the functions?
+3. Are exceptions taken into account in the given measurements?
+4. Is the documentation clear w.r.t. all the possible outcomes?
+
+
+> * What are your results? Did everyone get the same result? Is there something that is unclear? If you
+have a tool, is its result the same as yours?
+> * Are the functions/methods with high CC also very long in terms of LOC?
+> * What is the purpose of these functions? Is it related to the high CC?
+> * If your programming language uses exceptions: Are they taken into account by the tool? If you think
+of an exception as another possible branch (to the catch block or the end of the function), how is the
+CC affected?
+> * Is the documentation of the function clear about the different possible outcomes induced by different
+branches taken?
+
 
 ## Coverage
 

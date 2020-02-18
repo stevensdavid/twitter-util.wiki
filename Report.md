@@ -102,8 +102,8 @@ Lizard reports the following:
 | Function                                          | Person 1  | Person 2   | CCN<sub>person 1</sub> | CCN<sub>person 2</sub> | Lizard | NLOC |
 | ------------------------------------------------- | --------  | --------   | ---------------------- | ---------------------- | ------ | ---- |
 | floor@224-234@./com/twitter/util/Time.scala       | Felix     | Tommy      |           13           |                        | 14     | 10   |
-| continue@819-840@./com/twitter/util/Promise.scala | Meng-Jin  | David      |                        |        11              | 11     | 17   |
-| parse@225-260@./com/twitter/util/Duration.scala   | Meng-Jin  | Kristoffer |                        |         2              | 14     | 29   |
+| continue@819-840@./com/twitter/util/Promise.scala | Meng-Jin  | David      |           11           |        11              | 11     | 17   |
+| parse@225-260@./com/twitter/util/Duration.scala   | Meng-Jin  | Kristoffer |           7            |         2              | 14     | 29   |
 | raise@574-608@./com/twitter/util/Promise.scala    | David     | Tommy      |          13            |                        | 13     | 29   |
 | detach@608-639@./com/twitter/util/Promise.scala   | Kristoffer| Felix      |          7             |       11               | 11     | 25   |
 

@@ -137,7 +137,7 @@ def floor(increment: Duration): This = (this, increment) match {
 4. Are exceptions taken into account in the given measurements?
    * There are no exception handling in this funcation.
 5. Is the documentation clear w.r.t. all the possible outcomes?
-   * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
+   * The documentation is quite straightforward, not a lot to miss interpret. There is really no need for documenting each branch.
 
 ![Fleix graph](felix_floor.jpg)
 ![Tommy graph](tommy_floor.jpg)

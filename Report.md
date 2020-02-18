@@ -385,6 +385,9 @@ git diff ...
 
 ## Refactoring
 
+### parse
+Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 
+
 Plan for refactoring complex code:
 
 Estimated impact of refactoring (lower CC, but other drawbacks?).

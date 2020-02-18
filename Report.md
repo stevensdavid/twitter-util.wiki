@@ -137,7 +137,7 @@ def floor(increment: Duration): This = (this, increment) match {
 4. Are exceptions taken into account in the given measurements?
    * There are no exception handling in this funcation.
 5. Is the documentation clear w.r.t. all the possible outcomes?
-   * The documentation is quite straightforward, not a lot to miss interpret. There is really no need for documenting each branch.
+   * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
 
 ![Fleix graph](felix_floor.jpg)
 ![Tommy graph](tommy_floor.jpg)
@@ -400,12 +400,6 @@ git diff ...
 ### parse
 Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 
 
-### raise
-The function raise uses pattern matching as a first braching tool then rely on if statments. The orginal CCN is 13.
-By extracting line 682-693 (bellow "case s: Interruptible[A]") to its own function would decrase the edges from 40 down to 30 and the nodes from 28 to 21. The new CCN at this point wolud be 10.
-Furthermore same procedure can be used for line 696-699 (bellow "case s: Transforming[A]"). 
-The end result wolud be 24 edges and 19 nodes making a CCN of 7. Lowring the CCN by 46%. 
-
 Plan for refactoring complex code:
 
 Estimated impact of refactoring (lower CC, but other drawbacks?).
@@ -414,8 +408,34 @@ Carried out refactoring (optional)
 
 git diff ...
 
-## Overall experience
+### continue (David Stevens)
+The continue function in its current state is:
+```scala
+@tailrec
+protected final def continue(k: K[A]): Unit = state match {
+  case waitq: WaitQueue[A] =>
+    if (!cas(waitq, WaitQueue(k, waitq)))
+      continue(k)
+  case s: Interruptible[A] =>
+    if (!cas(s, new Interruptible(WaitQueue(k, s.waitq), s.handler, s.saved)))
+      continue(k)
+  case s: Transforming[A] =>
+    if (!cas(s, new Transforming(WaitQueue(k, s.waitq), s.other)))
+      continue(k)
+  case s: Interrupted[A] =>
+    if (!cas(s, new Interrupted(WaitQueue(k, s.waitq), s.signal)))
+      continue(k)
+  case v: Try[A] /* Done */ => k.runInScheduler(v)
+  case p: Promise[A] /* Linked */ => p.continue(k)
+}
+```
+#### Plan
+The largest unnecessary increase in complexity for the function is the if-statements inside the different cases. An easy way to lower the complexity would be to break out the logic within each case into separate functions, which would abstract away the handling. Recalling the old control flow graph,
+![Old control flow](continue-dstevens.png)
+we would with this modification remove four nodes and eight edges, leading to a reduction of complexity of 4. This would therefore result in a complexity of 7 instead of 11, which is a 36% decrease.
 
-What are your main take-aways from this project? What did you learn?
+#### Cost
+However, this change would arguably make the code less legible. In order to maintain type safety, you would probably have to add match statements with a single case to each of the handling functions. This would be unnecessarily verbose. Further, the original function is quite short, and does not really suffer from being too long to grasp. Separating the cases into different functions is likely to just make it harder to follow the logic, and clutter the namespace of the Promise object. There would also be a slight performance cost in the form of function call overhead, but this is mostly trivial.
 
-Is there something special you want to mention here?
+#### Performed refactoring
+`git diff develop...dstevens-refactoring`

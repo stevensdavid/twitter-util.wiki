@@ -165,11 +165,19 @@ protected final def continue(k: K[A]): Unit = state match {
 ```
 1. What are your results for ten complex functions?
    * Did all tools/methods get the same result?
+      * Lizard got 11 CCN, and both Meng-Jin and David also got 11 CCN in hand calculations.
    * Are the results clear?
+      * Yes, because hand calculations meet Lizard's result. 
 2. Are the functions just complex, or also long?
+   * This function is only seventeen lines of codes. However, it contains six conditions and within each condition, there is also condition to analyze. Those conditions lead to high complexity.
 2. What is the purpose of the functions?
+   * This function is for analyzing whether a promise can to continue to process.
 3. Are exceptions taken into account in the given measurements?
+   * There is no exception handling in this function.
 4. Is the documentation clear w.r.t. all the possible outcomes?
+   * Yes. It is clear enough.
+
+![Mengjin graph](mengjin_continue.jpg)
 
 ### parse
 ```scala

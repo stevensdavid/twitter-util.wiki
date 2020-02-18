@@ -171,7 +171,7 @@ protected final def continue(k: K[A]): Unit = state match {
 2. Are the functions just complex, or also long?
    * This function is only seventeen lines of codes. However, it contains six conditions and within each condition, there is also condition to analyze. Those conditions lead to high complexity.
 2. What is the purpose of the functions?
-   * This function is for analyzing whether a promise can to continue to process.
+   * This function is for analyzing whether a promise can be continued to process.
 3. Are exceptions taken into account in the given measurements?
    * There is no exception handling in this function.
 4. Is the documentation clear w.r.t. all the possible outcomes?

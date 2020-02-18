@@ -175,7 +175,7 @@ protected final def continue(k: K[A]): Unit = state match {
 3. Are exceptions taken into account in the given measurements?
    * There is no exception handling in this function.
 4. Is the documentation clear w.r.t. all the possible outcomes?
-   * Yes. It is clear enough.
+   * There is no documentation regarding the intended handling of each possible state. It is clear to see what is happening by reading the code, but it is never described textually.
 
 ![Mengjin graph](mengjin_continue.jpg)
 ![David's graph](continue-dstevens.png)

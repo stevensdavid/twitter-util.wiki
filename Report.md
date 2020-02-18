@@ -383,11 +383,15 @@ its output?
 
 Show the comments that describe the requirements for the coverage.
 
-Report of old coverage: [link]
+Report of old coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/develop/util-core/src/main/scala/com/twitter/util)
 
-Report of new coverage: [link]
+Report of new coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/tests/util-core/src/main/scala/com/twitter/util)
 
 Test cases added:
+
+* [[parse@225-260@./com/twitter/util/Duration.scala]: throw on no sign between durations](https://github.com/stevensdavid/twitter-util/commit/2728d13f64fdf44c4e620df8474b481da04da4a3)
+
+* [[parse@225-260@./com/twitter/util/Duration.scala]: throw on invalid unit](https://github.com/stevensdavid/twitter-util/commit/182a3c89854d55f37721887d967091dcdffe72ba)
 
 git diff ...
 

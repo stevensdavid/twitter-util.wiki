@@ -324,11 +324,17 @@ def parse(s: String): Duration = {
 ```
 1. What are your results for ten complex functions?
    * Did all tools/methods get the same result?
+      * The lizard tool got the result 11, which is the same as Felix. Kristoffer got the result 7, however, while looking at the graph he drew it was very similar to the one Felix drew, with the distinction of taking recursive calls to detach into consideration. This means that the calculation should yield the same results given that recursion would be ignored.  
    * Are the results clear?
+      * Yes, since they all yielded similar results. There was also a large number of matches and if/else statements in the function, which should yield a high CCN. 
 2. Are the functions just complex, or also long?
+   * The code in itself isn't long, but has a high density of decision points, meaning that the complexity is high. 
 2. What is the purpose of the functions?
+   * The purpose of the function is to return a boolean if an attached promise is successfully detached. 
 3. Are exceptions taken into account in the given measurements?
+   * The function does not deal with exceptions
 4. Is the documentation clear w.r.t. all the possible outcomes?
+   * No, there is very limited documentation for this function
 
 ## Coverage
 

@@ -240,9 +240,14 @@ def parse(s: String): Duration = {
    * Did all tools/methods get the same result?
    * Are the results clear?
 2. Are the functions just complex, or also long?
+   * The function is complex in the sense that there is a lot of pattern matching, but it is also quite long (55 lines).
 2. What is the purpose of the functions?
+   * The purpose of the function is to parse a String into a Duration object.
 3. Are exceptions taken into account in the given measurements?
+   * Exceptions are take into account since there are three branches that generate exceptions.
 4. Is the documentation clear w.r.t. all the possible outcomes?
+   * The documentation is not clear when it comes to all possible outcomes, it takes a bit of effort to understand
+     what all pattern matching does.
 
 ### raise
 ```scala

@@ -99,13 +99,13 @@ Lizard reports the following:
       11      8     79      1      15 *@394-408@./com/twitter/util/Duration.scala
 ```
 
-| Function                                          | Person 1  | Person 2   | CCN<sub>person 1</sub> | CCN<sub>person 2</sub> | Lizard | NLOC |
-| ------------------------------------------------- | --------  | --------   | ---------------------- | ---------------------- | ------ | ---- |
-| floor@224-234@./com/twitter/util/Time.scala       | Felix     | Tommy      |           13           |                        | 14     | 10   |
-| continue@819-840@./com/twitter/util/Promise.scala | Meng-Jin  | David      |                        |        11              | 11     | 17   |
-| parse@225-260@./com/twitter/util/Duration.scala   | Meng-Jin  | Kristoffer |                        |         2              | 14     | 29   |
-| raise@574-608@./com/twitter/util/Promise.scala    | David     | Tommy      |          13            |                        | 13     | 29   |
-| detach@608-639@./com/twitter/util/Promise.scala   | Kristoffer| Felix      |          7             |       11               | 11     | 25   |
+| Function                                          | Person 1   | Person 2   | CCN<sub>person 1</sub> | CCN<sub>person 2</sub> | Lizard | NLOC |
+| ------------------------------------------------- | ---------- | ---------- | ---------------------- | ---------------------- | ------ | ---- |
+| floor@224-234@./com/twitter/util/Time.scala       | Felix      | Tommy      | 13                     | 13                     | 14     | 10   |
+| continue@819-840@./com/twitter/util/Promise.scala | Meng-Jin   | David      |                        | 11                     | 11     | 17   |
+| parse@225-260@./com/twitter/util/Duration.scala   | Meng-Jin   | Kristoffer |                        | 2                      | 14     | 29   |
+| raise@574-608@./com/twitter/util/Promise.scala    | David      | Tommy      | 13                     | 13                     | 13     | 29   |
+| detach@608-639@./com/twitter/util/Promise.scala   | Kristoffer | Felix      | 7                      | 11                     | 11     | 25   |
 
 ### floor
 ```scala
@@ -127,11 +127,21 @@ def floor(increment: Duration): This = (this, increment) match {
 ```
 1. What are your results for ten complex functions?
    * Did all tools/methods get the same result?
+      * Lizard got 14 CCN, while both Tommy and Felix hand calculations got 13 CCN. 
    * Are the results clear?
+     * Somewhat clear, they are close to the Lizard tool. It is worth noting that both Tommy and Felix also drew the graphs by hand and they are prone to error. (Both graphs are included in the report.)
 2. Are the functions just complex, or also long?
-2. What is the purpose of the functions?
-3. Are exceptions taken into account in the given measurements?
-4. Is the documentation clear w.r.t. all the possible outcomes?
+   * The floor function was not that long only 9 rows long. However, the code was quite compact, containing multiple decision points for each line of code. When converted to simple if else branching it scoped to around 30 lines of code.
+3. What is the purpose of the functions?
+      *  Rounds down to the nearest multiple of the given duration.
+4. Are exceptions taken into account in the given measurements?
+   * There are no exception handling in this funcation.
+5. Is the documentation clear w.r.t. all the possible outcomes?
+   * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
+
+![Fleix graph](felix_floor.jpg)
+![Tommy graph](tommy_floor.jpg)
+
 
 ### continue
 ```scala

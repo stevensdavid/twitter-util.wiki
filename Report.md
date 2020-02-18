@@ -396,6 +396,12 @@ git diff ...
 ### parse
 Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 
 
+### raise
+The function raise uses pattern matching as a first braching tool then rely on if statments. The orginal CCN is 13.
+By extracting line 682-693 (bellow "case s: Interruptible[A]") to its own function would decrase the edges from 40 down to 30 and the nodes from 28 to 21. The new CCN at this point wolud be 10.
+Furthermore same procedure can be used for line 696-699 (bellow "case s: Transforming[A]"). 
+The end result wolud be 24 edges and 19 nodes making a CCN of 7. Lowring the CCN by 46%. 
+
 Plan for refactoring complex code:
 
 Estimated impact of refactoring (lower CC, but other drawbacks?).

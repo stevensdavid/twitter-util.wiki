@@ -178,6 +178,7 @@ protected final def continue(k: K[A]): Unit = state match {
    * Yes. It is clear enough.
 
 ![Mengjin graph](mengjin_continue.jpg)
+![David's graph](continue-dstevens.png)
 
 ### parse
 ```scala
@@ -288,6 +289,7 @@ def parse(s: String): Duration = {
 3. Are exceptions taken into account in the given measurements?
 4. Is the documentation clear w.r.t. all the possible outcomes?
 
+![David's graph](raise-dstevens.png)
 ### detach
 ```scala
 @tailrec protected[Promise] final def detach(k: K[A]): Boolean = state match {

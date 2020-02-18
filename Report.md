@@ -288,13 +288,21 @@ def parse(s: String): Duration = {
 
 1. What are your results for ten complex functions?
    * Did all tools/methods get the same result?
+     * Lizard got 13, and so did both group members.
    * Are the results clear?
+     * The results, while initially difficult to calculate due to the large number of branches, were clear.
 2. Are the functions just complex, or also long?
-2. What is the purpose of the functions?
-3. Are exceptions taken into account in the given measurements?
-4. Is the documentation clear w.r.t. all the possible outcomes?
+    * It is filled with branches, but not extremely long. The complexity is therefore very dense.
+3. What is the purpose of the functions?
+   * The function signals to the producer of the future value that the creator of the promise is no longer interested in the value that is being created. It therefore provides a way to cancel a Promise.
+4. Are exceptions taken into account in the given measurements?
+   *  Yes and no. It seems like the group members have used slightly different techniques to produce the graphs. Where one has counted the try/finally as a branching point, the other hasn't.
+5. Is the documentation clear w.r.t. all the possible outcomes?
+    * The documentation does not describe the implementation of the function, and as such does not write anything about the different cases that are being handled. It simply states that the function raises the throwable as an interrupt to the producer, without describing how. It does however specify that the latest interrupt will win if multiple interrupts are raised. 
 
 ![David's graph](raise-dstevens.png)
+![Tommy's graph](tommy_raise.jpg)
+
 ### detach
 ```scala
 @tailrec protected[Promise] final def detach(k: K[A]): Boolean = state match {

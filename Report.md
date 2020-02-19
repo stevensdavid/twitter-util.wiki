@@ -364,8 +364,9 @@ Document your experience in using a "new"/different coverage tool.
 How well was the tool documented? Was it possible/easy/difficult to
 integrate it with your build environment?
 
-### DYI
+### DIY
 
+git diff develop..
 Show a patch (or link to a branch) that shows the instrumented code to
 gather coverage measurements.
 
@@ -388,6 +389,16 @@ its output?
 ### Coverage improvement
 
 Show the comments that describe the requirements for the coverage.
+1. [Add test case for 'case None' in parse in util/Duration.scala](https://github.com/stevensdavid/twitter-util/issues/28)
+2. [Add test case for 'case "" if i > 0' in parse in util/Duration.scala](https://github.com/stevensdavid/twitter-util/issues/26)
+3. [Add test coverage for case dot3 == -1 in ipToOptionInt](https://github.com/stevensdavid/twitter-util/issues/49)
+4. [Add test coverage for case dot2 == -1 in ipToOptionInt](https://github.com/stevensdavid/twitter-util/issues/48)
+5. [Add test case for case of exabytes in StorageUnit.factor](https://github.com/stevensdavid/twitter-util/issues/45)
+6. [Add test case for `Some` method invoke result in Config.collect](https://github.com/stevensdavid/twitter-util/issues/29)
+7. [Add test case for default case in Config.collect](https://github.com/stevensdavid/twitter-util/issues/30)
+8. [Add test case for Interruptible in setInterruptHandler](https://github.com/stevensdavid/twitter-util/issues/31)
+9. [Add test coverage for case Promise[A] in setInterruptHandler](https://github.com/stevensdavid/twitter-util/issues/32)
+10. [Add test case for resizeIfNeeded in io.BufByteWriterImpl.scala](https://github.com/stevensdavid/twitter-util/issues/59)
 
 Report of old coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/develop/util-core/src/main/scala/com/twitter/util)
 
@@ -395,11 +406,19 @@ Report of new coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/t
 
 Test cases added:
 
-* [[parse@225-260@./com/twitter/util/Duration.scala]: throw on no sign between durations](https://github.com/stevensdavid/twitter-util/commit/2728d13f64fdf44c4e620df8474b481da04da4a3)
 
-* [[parse@225-260@./com/twitter/util/Duration.scala]: throw on invalid unit](https://github.com/stevensdavid/twitter-util/commit/182a3c89854d55f37721887d967091dcdffe72ba)
+1. [[feat] Add test for method parse in util/Duration.scala](https://github.com/stevensdavid/twitter-util/commit/182a3c89854d55f37721887d967091dcdffe72ba)
+2. [[feat] Add test to method parse in /util/Duration](https://github.com/stevensdavid/twitter-util/commit/2728d13f64fdf44c4e620df8474b481da04da4a3)
+3. [[feat] Add test for dot3==-1 in iptoOptionInt](https://github.com/stevensdavid/twitter-util/commit/17ef1962cc327e2383ea6ea0c598fd4c12b57aa7)
+4. [[feat] Add test for dot2==-1 in ipToOptionInt](https://github.com/stevensdavid/twitter-util/commit/a9bd6e49ba19e3d2355519bf029206d4fdc2d92e)
+5. [[feat] Add test case for case exabyte in StorageUnit.factor](https://github.com/stevensdavid/twitter-util/commit/d6aa7011effa05e2a101898465b9f56c4e00d64f)
+6. [[feat] Add test for Some case in Config.collect](https://github.com/stevensdavid/twitter-util/commit/285059171099d80cc9dc8830b3974c5ce177900f)
+7. [[feat] Add test of default case in Config.collect](https://github.com/stevensdavid/twitter-util/commit/6706b95546cae6796093308c9b5d472e9e75b57e)
+8. [[feat] Add test of Interruptible interrupt handlers](https://github.com/stevensdavid/twitter-util/commit/62ae67c5531ad95ff198efa2ebecaf035844aeba)
+9. [[feat] Add test for case Promise in setInterruptHandler](https://github.com/stevensdavid/twitter-util/commit/f59057e9ee67548c511b3786d285fe3333e48b7b)
+10. 
 
-git diff ...
+`git diff develop...code-coverage`
 
 ## Refactoring
 

@@ -381,6 +381,9 @@ its output?
 ### Evaluation
 
 1. How detailed is your coverage measurement?
+It is quite rudimentary, as it only prints a list of the branches and whether or not they were reached during execution of the tests. However, for what it's worth, it does quite clearly show which branches are managed to be reached, and it corresponds quite well to the external tool (`codecov`) that we used as well.
+ It also has a couple of problems which will be documented below. 
+
 
 2. What are the limitations of your own tool?
 One of the limitations of our tool is that we decided to keep our tests and the print showing the total coverage in function in the corresponding testFile for each of the functions (i.e. if a function in `Promise.scala` was to be tested, that test, as well as the print of the coverage of the function would reside in `PromiseTest.scala`). This led to issues for functions tested in tests outside of the designated testFile, as the order of tests ran then would matter. For example, if branch `6` in a function in `Promise.scala` wasn't reached from a test inside of `PromiseTest.scala`, but from a test in `otherTest.scala`, then our tool wouldn't neccessarily catch that.    

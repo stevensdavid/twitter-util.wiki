@@ -485,6 +485,16 @@ def parse(s: String): Duration = {
 #### resizeIfNeeded
 
 #### ipToOptionInt
+The purpose of this function is to parse a `String` representing an IP Address and returning the Integer representation for it, if there is one.
+
+- if there is no first dot (`"."`) in the `String`, return `None`
+- if there is no second dot (`"."`) in the `String`, return `None`
+- if there is no third dot (`"."`) in the `String`, return `None`
+- if the section of the `String` from idx `0` to idx `dot1` does not corresond to a number larger than 0 return `None`
+- if the section of the `String` from idx `dot1` to idx `dot2` does not corresond to a number larger than or equal to 0 return `None`
+- if the section of the `String` from idx `dot2` to idx `dot3` does not corresond to a number larger than or equal to 0 return `None`
+- if the section of the `String` from idx `dot3` to the end of the `String` does not corresond to a number larger than or equal to 0 return `None`
+- return the `Integer` representation for the IP Address
 
 #### setInterruptHandler
 

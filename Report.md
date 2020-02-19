@@ -180,6 +180,39 @@ protected final def continue(k: K[A]): Unit = state match {
 ![Mengjin graph](mengjin_continue.jpg)
 ![David's graph](continue-dstevens.png)
 
+#### Branches
+- state is `WaitQueue`. This means that the Promise is queued.
+  - The state has changed while the promise has been waiting
+    - In this case, we continue sleeping by recursively calling continue
+  - The state has not changed while the promise has been waiting
+    - In this case, we wake up by changing state to WaitQueue and exiting the 
+      function
+- state is `Interruptible`. This means that the Promise is unsatisfied and has
+  a interrupt handler attached to it.
+  - The state has changed while the promise has been waiting
+    - In this case, we continue sleeping by recursively calling continue
+  - The state has not changed while the promise has been waiting
+    - In this case, we wake up by changing state to WaitQueue and exiting the 
+      function
+- state is `Transforming`. This means that the Promise is unsatisfied and 
+  forwards interrupts to another Promise.
+  - The state has changed while the promise has been waiting
+    - In this case, we continue sleeping by recursively calling continue
+  - The state has not changed while the promise has been waiting
+    - In this case, we wake up by changing state to WaitQueue and exiting the 
+      function
+- state is `Interrupted`. This means that the Promise is unsatisfied and has
+  been interrupted by some signal.
+  - The state has changed while the promise has been waiting
+    - In this case, we continue sleeping by recursively calling continue
+  - The state has not changed while the promise has been waiting
+    - In this case, we wake up by changing state to WaitQueue and exiting the 
+      function
+- state is `Try`. This means that the Promise has been satisfied and has a 
+  result. We run the callback function.
+- state is `Promise`. This means that the Promise is linked to another Promise.
+  We try to continue execution of the other Promise.
+
 ### parse
 ```scala
 /**

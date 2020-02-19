@@ -391,8 +391,7 @@ its output?
 ### Evaluation
 
 1. How detailed is your coverage measurement?
-It is quite rudimentary, as it only prints a list of the branches and whether or not they were reached during execution of the tests. However, for what it's worth, it does quite clearly show which branches are managed to be reached, and it corresponds quite well to the external tool (`codecov`) that we used as well.
- It also has a couple of problems which will be documented below. 
+It is quite rudimentary, as it only prints a list of the branches and whether or not they were reached during execution of the tests. However, for what it's worth, it does quite clearly show which branches are managed to be reached, and it corresponds quite well to the external tool (`codecov`) that we used as well. It does, however, have a couple of problems which will be documented below. 
 
 
 2. What are the limitations of your own tool?

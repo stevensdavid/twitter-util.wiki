@@ -1,3 +1,41 @@
+1. [Report for assignment 3](#report-for-assignment-3)
+   1. [Project](#project)
+   2. [Onboarding experience](#onboarding-experience)
+   3. [Complexity](#complexity)
+      1. [floor](#floor)
+         1. [Branches](#branches)
+      2. [continue](#continue)
+         1. [Branches](#branches-1)
+      3. [parse](#parse)
+         1. [Branches](#branches-2)
+      4. [raise](#raise)
+      5. [detach](#detach)
+         1. [Branches](#branches-3)
+      6. [Other functions](#other-functions)
+         1. [resizeIfNeeded](#resizeifneeded)
+         2. [ipToOptionInt](#iptooptionint)
+         3. [setInterruptHandler](#setinterrupthandler)
+         4. [collect](#collect)
+         5. [Buf.equals](#bufequals)
+         6. [Coverage](#coverage)
+      7. [Tools](#tools)
+      8. [DIY](#diy)
+      9. [Evaluation](#evaluation)
+      10. [Coverage improvement](#coverage-improvement)
+   4. [Refactoring](#refactoring)
+      1. [floor](#floor-1)
+         1. [plan](#plan)
+      2. [raise](#raise-1)
+         1. [Branches](#branches-4)
+      3. [parse](#parse-1)
+      4. [continue (David Stevens)](#continue-david-stevens)
+         1. [Plan](#plan-1)
+         2. [Cost](#cost)
+         3. [Performed refactoring](#performed-refactoring)
+      5. [detach (Felix Luthman)](#detach-felix-luthman)
+         1. [Plan](#plan-2)
+
+
 # Report for assignment 3
 
 ## Project
@@ -442,7 +480,19 @@ def parse(s: String): Duration = {
 - state is `Promise`. This means that the Promise is linked to another Promise.
   We try to detach the other Promise.
 
-## Coverage
+### Other functions
+
+#### resizeIfNeeded
+
+#### ipToOptionInt
+
+#### setInterruptHandler
+
+#### collect
+
+#### Buf.equals
+
+#### Coverage
 
 ### Tools
 > Document your experience in using a "new"/different coverage tool.

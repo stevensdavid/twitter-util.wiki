@@ -349,6 +349,8 @@ def parse(s: String): Duration = {
 4. Is the documentation clear w.r.t. all the possible outcomes?
    * No, there is very limited documentation for this function
 
+![Old detach](old-detach-felix.jpg)
+
 ## Coverage
 
 ### Tools

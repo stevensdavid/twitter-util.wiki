@@ -15,8 +15,9 @@
          1. [resizeIfNeeded](#resizeifneeded)
          2. [ipToOptionInt](#iptooptionint)
          3. [setInterruptHandler](#setinterrupthandler)
-         4. [collect](#collect)
             1. [Branches](#branches-4)
+         4. [collect](#collect)
+            1. [Branches](#branches-5)
          5. [Buf.equals](#bufequals)
    4. [Coverage](#coverage)
       1. [Tools](#tools)
@@ -27,7 +28,7 @@
       1. [floor](#floor-1)
          1. [plan](#plan)
       2. [raise](#raise-1)
-         1. [Branches](#branches-5)
+         1. [Branches](#branches-6)
       3. [parse](#parse-1)
       4. [continue (David Stevens)](#continue-david-stevens)
          1. [Plan](#plan-1)
@@ -498,6 +499,52 @@ The purpose of this function is to parse a `String` representing an IP Address a
 - return the `Integer` representation for the IP Address
 
 #### setInterruptHandler
+```scala
+/**
+  * (Re)sets the interrupt handler. There is only
+  * one active interrupt handler.
+  *
+  * @param f the new interrupt handler
+  */
+@tailrec
+final def setInterruptHandler(f: PartialFunction[Throwable, Unit]): Unit = state match {
+  case waitq: WaitQueue[A] =>
+    if (!cas(waitq, new Interruptible(waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Interruptible[A] =>
+    if (!cas(s, new Interruptible(s.waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Transforming[A] =>
+    if (!cas(s, new Interruptible(s.waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Interrupted[A] =>
+    f.applyOrElse(s.signal, Promise.AlwaysUnit)
+
+  case _: Try[A] /* Done */ => // ignore
+
+  case p: Promise[A] /* Linked */ => p.setInterruptHandler(f)
+}
+```
+The method should set the interrupt handler of a Promise to the given function.
+
+##### Branches
+- We match the state of the promise
+  - The promise is queued
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler.
+  - The promise is Interruptible
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler. This will replace the old handler.
+  - The promise is Transforming.
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler.
+  - The promise is Interrupted.
+    - We apply the interrupt handler to the interrupt that is waiting to be handled.
+  - The promise is finished (Try). We do nothing
+  - The promise is Promise. We apply the interrupt handler to the linked promise.
 
 #### collect
 ```scala

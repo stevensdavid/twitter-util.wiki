@@ -491,6 +491,14 @@ def parse(s: String): Duration = {
 #### collect
 
 #### Buf.equals
+This method has one parameter of an Any data type, returns a Boolean and is used to compare two different Bufs with each-other. If they are equal to each other then a value of true will be returned and false if not. It can be considered complex since it has quite a lot of if statements and instances of pattern matching.
+
+#####  Branches
+- case otherBuf: if the two Bufs has the same length then match
+  - case Composite: matches on Composite
+    - if (buf.get(byteIdx) != otherB.get(otherByteIdx)): if the bytes of the two different Bufs differ then return false
+  - case_: default match if not Composite
+- case_: if the two Bufs has different lengths then return false
 
 ## Coverage
 

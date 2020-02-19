@@ -139,9 +139,22 @@ def floor(increment: Duration): This = (this, increment) match {
 5. Is the documentation clear w.r.t. all the possible outcomes?
    * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
 
-![Fleix graph](felix_floor.jpg)
+![Felix graph](felix_floor.jpg)
 ![Tommy graph](tommy_floor.jpg)
 
+#### Branches
+- Both the time(`num`) and duration(`ns`) is 0
+  - Time is undefined 
+- The time is finite, and the duration is 0
+  - The time in nano second is below zero
+    - Time is set to a value smaller than any other time
+    - Time is set to a value larger than any other time (infinity)
+- The normal case where both values are finite and non zero
+  - Time is the nearest multiple of the given duration (`denom`)
+- `self` is infinite and `n` finite
+  - Time is `self`, i.e. infinite
+- Default case
+  - Time is undefined
 
 ### continue
 ```scala
@@ -404,6 +417,31 @@ def parse(s: String): Duration = {
 ![Old detach](old-detach-felix.jpg)
 ![Kristoffer's detach](krisgun_detach.jpg)
 
+#### Branches
+- state is `WaitQueue`. This means that the Promise is queued.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Interruptible`. This means that the Promise is unsatisfied and has
+  a interrupt handler attached to it.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Transforming`. This means that the Promise is unsatisfied and 
+  forwards interrupts to another Promise.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Interrupted`. This means that the Promise is unsatisfied and has
+  been interrupted by some signal.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Try`. This means that the Promise has been satisfied and has a 
+  result. We run the callback function.
+- state is `Promise`. This means that the Promise is linked to another Promise.
+  We try to detach the other Promise.
+
 ## Coverage
 
 ### Tools
@@ -492,7 +530,7 @@ Test cases added:
 7. [[feat] Add test of default case in Config.collect](https://github.com/stevensdavid/twitter-util/commit/6706b95546cae6796093308c9b5d472e9e75b57e)
 8. [[feat] Add test of Interruptible interrupt handlers](https://github.com/stevensdavid/twitter-util/commit/62ae67c5531ad95ff198efa2ebecaf035844aeba)
 9. [[feat] Add test for case Promise in setInterruptHandler](https://github.com/stevensdavid/twitter-util/commit/f59057e9ee67548c511b3786d285fe3333e48b7b)
-10. 
+10. [[feat] Add test case for resizeIfNeeded in io.BufByteWriterImpl.scala](https://github.com/stevensdavid/twitter-util/commit/a00073fdef7aa3faabb8386b323017076423e1eb)
 
 `git diff develop...code-coverage`
 
@@ -558,6 +596,43 @@ There are lots of condition matching in this function. In order to reduce the co
 ```
 
 The function raise uses pattern matching as a first braching tool then rely on if statments. The orginal CCN is 13. By extracting line 682-693 (bellow "case s: Interruptible[A]") to its own function would decrase the edges from 40 down to 30 and the nodes from 28 to 21. The new CCN at this point wolud be 10. Furthermore same procedure can be used for line 696-699 (bellow "case s: Transforming[A]"). The end result wolud be 24 edges and 19 nodes making a CCN of 7. Lowring the CCN by 46%.
+
+#### Branches
+- state is `WaitQueue`. This means that the Promise is queued.
+  - The state has changed while sleeping
+    - `raise` is retried with the new state
+  - The state has not been changed while sleeping
+    - The state is updated to Interrupted
+- state is `Interruptible`. This means that the Promise has an interrupt 
+  handler.
+  - The state has been changed while sleeping
+    - `raise` is retried with the new state
+  - The state has not been changed while sleeping.
+    - The state is updated to Interrupted
+    - The Promise should not use the old local variables in the interrupt handler.
+      The interrupt handler is then applied.
+    - The Promise should use the old local variables in the interrupt handler.
+      - The local variables have changed since the promise was created
+        - The old local variables are restored
+        - The interrupt handler is applied
+        - The new local variables are restored
+      - The local variables have not changed since the promise was created
+        - The interrupt handler is applied
+- state is `Transforming`. This means that the Promise forwards interrupts.
+  - The state has been changed while sleeping.
+    - `raise` is retried with the new state
+  - The state has not been changed while sleeping
+    - The state is updated to Interrupted
+    - The interrupt is passed to the other Promise for handling
+- state is `Interrupted`. This means that an exception has been handled.
+  - The state has been changed while sleeping
+    - `raise` is retried with the new state
+  - The state has not been changed while sleeping
+    - The state is updated to Interurpted, but with the new signal.
+- state is `Try`. This means that the Promise is done.
+  - Nothing is done.
+- state is `Promise`. This means that the Promise is linked to anothe Promise.
+  - The interrupt is passed to the other Promise.
 
 ### parse
 Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 

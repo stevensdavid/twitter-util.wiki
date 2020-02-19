@@ -439,3 +439,45 @@ However, this change would arguably make the code less legible. In order to main
 
 #### Performed refactoring
 `git diff develop...dstevens-refactoring`
+
+### detach (Felix Luthman)
+The function in its current state is:
+```scala
+ @tailrec protected[Promise] final def detach(k: K[A]): Boolean = state match {
+    case waitq: WaitQueue[A] =>
+      if (!cas(waitq, waitq.remove(k)))
+        detach(k)
+      else
+        waitq.contains(k)
+
+    case s: Interruptible[A] =>
+      if (!cas(s, new Interruptible(s.waitq.remove(k), s.handler, s.saved)))
+        detach(k)
+      else
+        s.waitq.contains(k)
+
+    case s: Transforming[A] =>
+      if (!cas(s, new Transforming(s.waitq.remove(k), s.other)))
+        detach(k)
+      else
+        s.waitq.contains(k)
+
+    case s: Interrupted[A] =>
+      if (!cas(s, new Interrupted(s.waitq.remove(k), s.signal)))
+        detach(k)
+      else
+        s.waitq.contains(k)
+
+    case _: Try[A] /* Done */ => false
+
+    case p: Promise[A] /* Linked */ => p.detach(k)
+  }
+```
+
+#### Plan
+One easy way to decrease the complexity of this function is to refactor the if/else statements after each matching case, which could be isolated into separate functions instead. This could be done for the cases involving `waitq: WaitQueue[A]`, `s: Interruptible[A]`, `s: Transforming[A]` and `s: Interrupted[A]`. Each of the cases would reduce the CNN by 1, so the new CNN would be 7, which would be a reduction by 36%. One could argue that this change might not really be necessary, and instead would hurt the readability of the code. The graph below shows how the flow would look like after refactoring, and can be compared to the graph found in the decription of detach under the complexity header. 
+Old:
+![Old detach](old-detach-felix.jpg)
+New:
+![new detach](new-detach-felix.jpg)
+

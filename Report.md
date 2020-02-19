@@ -1,39 +1,39 @@
-1. [Report for assignment 3](#report-for-assignment-3)
-   1. [Project](#project)
-   2. [Onboarding experience](#onboarding-experience)
-   3. [Complexity](#complexity)
-      1. [floor](#floor)
-         1. [Branches](#branches)
-      2. [continue](#continue)
-         1. [Branches](#branches-1)
-      3. [parse](#parse)
-         1. [Branches](#branches-2)
-      4. [raise](#raise)
-      5. [detach](#detach)
-         1. [Branches](#branches-3)
-      6. [Other functions](#other-functions)
-         1. [resizeIfNeeded](#resizeifneeded)
-         2. [ipToOptionInt](#iptooptionint)
-         3. [setInterruptHandler](#setinterrupthandler)
-         4. [collect](#collect)
-         5. [Buf.equals](#bufequals)
-   4. [Coverage](#coverage)
-      1. [Tools](#tools)
-      2. [DIY](#diy)
-      3. [Evaluation](#evaluation)
-      4. [Coverage improvement](#coverage-improvement)
-   5. [Refactoring](#refactoring)
-      1. [floor](#floor-1)
-         1. [plan](#plan)
-      2. [raise](#raise-1)
-         1. [Branches](#branches-4)
-      3. [parse](#parse-1)
-      4. [continue (David Stevens)](#continue-david-stevens)
-         1. [Plan](#plan-1)
-         2. [Cost](#cost)
-         3. [Performed refactoring](#performed-refactoring)
-      5. [detach (Felix Luthman)](#detach-felix-luthman)
-         1. [Plan](#plan-2)
+- [Report for assignment 3](#report-for-assignment-3)
+  - [Project](#project)
+  - [Onboarding experience](#onboarding-experience)
+  - [Complexity](#complexity)
+    - [floor](#floor)
+      - [Branches](#branches)
+    - [continue](#continue)
+      - [Branches](#branches-1)
+    - [parse](#parse)
+      - [Branches](#branches-2)
+    - [raise](#raise)
+    - [detach](#detach)
+      - [Branches](#branches-3)
+    - [Other functions](#other-functions)
+      - [resizeIfNeeded](#resizeifneeded)
+      - [ipToOptionInt](#iptooptionint)
+      - [setInterruptHandler](#setinterrupthandler)
+      - [collect](#collect)
+      - [Buf.equals](#bufequals)
+  - [Coverage](#coverage)
+    - [Tools](#tools)
+    - [DIY](#diy)
+    - [Evaluation](#evaluation)
+    - [Coverage improvement](#coverage-improvement)
+  - [Refactoring](#refactoring)
+    - [floor](#floor-1)
+      - [plan](#plan)
+    - [raise](#raise-1)
+      - [Branches](#branches-4)
+    - [parse](#parse-1)
+    - [continue (David Stevens)](#continue-david-stevens)
+      - [Plan](#plan-1)
+      - [Cost](#cost)
+      - [Performed refactoring](#performed-refactoring)
+    - [detach (Felix Luthman)](#detach-felix-luthman)
+      - [Plan](#plan-2)
 
 
 # Report for assignment 3
@@ -483,6 +483,79 @@ def parse(s: String): Duration = {
 ### Other functions
 
 #### resizeIfNeeded
+
+```scala
+private[this] def resizeIfNeeded(requiredRemainingBytes: Int): Unit = {
+    val funcName = "resizeIfNeeded"
+    CoverageChecker.initialize(funcName, 6)
+    if (requiredRemainingBytes > underlying.remaining) {
+      CoverageChecker.reached(funcName, 0)
+      var size: Int = underlying.array.length
+
+      val written = size - underlying.remaining
+
+      val requiredSize: Int = written + requiredRemainingBytes
+
+      // Check to make sure we won't exceed max buffer size
+      if (requiredSize < 0 || requiredSize > MaxBufferSize) {
+        CoverageChecker.reached(funcName, 1)
+        throw new OverflowException(
+          s"maximum dynamic buffer size is $MaxBufferSize." +
+            s" Insufficient space to write $requiredRemainingBytes bytes"
+        )
+      }
+
+
+      // Increase size of the buffer by 50% until it can contain `requiredBytes`
+      while (requiredSize > size && size > 0) {
+        CoverageChecker.reached(funcName, 2)
+        size = (size * 3) / 2 + 1
+      }
+
+      // If we've overflowed by increasing the size, scale back to `requiredSize`.
+      // We know that we can still fit the current + new bytes, because of
+      // the requiredSize check above.
+      if (size < 0 || requiredSize > MaxBufferSize) {
+        CoverageChecker.reached(funcName, 3)
+        size = requiredSize
+      } else {
+        CoverageChecker.reached(funcName, 4)
+      }
+
+
+      // Create a new underlying buffer
+      val newArr = new Array[Byte](size)
+      System.arraycopy(underlying.array, 0, newArr, 0, written)
+      underlying = new FixedBufByteWriter(newArr, written)
+    } else {
+      CoverageChecker.reached(funcName, 5)
+    }
+  }
+```
+
+Create a new underlying buffer if `requiredRemainingBytes` will not
+fit in the current underlying buffer. The size of the buffer is increased
+by 50% until current and new bytes will fit. If increasing the size causes
+the buffer size to overflow, but the contents will still fit in `MaxBufferSize`,
+the size is scaled back to `requiredSize`.
+
+```scala 
+if (requiredRemainingBytes > underlying.remaining) 
+```
+Checks if the requiredRemainingBytes will not fit in the current underlying buffer.
+```scala 
+if (requiredSize < 0 || requiredSize > MaxBufferSize) 
+```
+Checks if the byte size if not nagative value or that it is bigger then max integer (2147483647).
+```scala 
+while (requiredSize > size && size > 0)
+```
+Trys resize the buffer if it is smallar then the requiredSize.
+```scala 
+if (size < 0 || requiredSize > MaxBufferSize)
+```
+If increasing the size causes the buffer size to overflow, but the contents will still fit in MaxBufferSize,
+the size is scaled back to requiredSize.
 
 #### ipToOptionInt
 

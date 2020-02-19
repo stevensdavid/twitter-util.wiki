@@ -529,7 +529,7 @@ Test cases added:
 7. [[feat] Add test of default case in Config.collect](https://github.com/stevensdavid/twitter-util/commit/6706b95546cae6796093308c9b5d472e9e75b57e)
 8. [[feat] Add test of Interruptible interrupt handlers](https://github.com/stevensdavid/twitter-util/commit/62ae67c5531ad95ff198efa2ebecaf035844aeba)
 9. [[feat] Add test for case Promise in setInterruptHandler](https://github.com/stevensdavid/twitter-util/commit/f59057e9ee67548c511b3786d285fe3333e48b7b)
-10. 
+10. [[feat] Add test case for resizeIfNeeded in io.BufByteWriterImpl.scala](https://github.com/stevensdavid/twitter-util/commit/a00073fdef7aa3faabb8386b323017076423e1eb)
 
 `git diff develop...code-coverage`
 

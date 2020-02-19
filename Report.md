@@ -393,6 +393,8 @@ its output?
 1. How detailed is your coverage measurement?
 
 2. What are the limitations of your own tool?
+One of the limitations of our tool is that we decided to keep our tests and the print showing the total coverage in function in the corresponding testFile for each of the functions (i.e. if a function in `Promise.scala` was to be tested, that test, as well as the print of the coverage of the function would reside in `PromiseTest.scala`). This led to issues for functions tested in tests outside of the designated testFile, as the order of tests ran then would matter. For example, if branch `6` in a function in `Promise.scala` wasn't reached from a test inside of `PromiseTest.scala`, but from a test in `otherTest.scala`, then our tool wouldn't neccessarily catch that.    
+
 
 3. Are the results of your tool consistent with existing coverage tools?
 

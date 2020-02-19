@@ -513,9 +513,9 @@ Show the comments that describe the requirements for the coverage.
 9. [Add test coverage for case Promise[A] in setInterruptHandler](https://github.com/stevensdavid/twitter-util/issues/32)
 10. [Add test case for resizeIfNeeded in io.BufByteWriterImpl.scala](https://github.com/stevensdavid/twitter-util/issues/59)
 
-Report of old coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/develop/util-core/src/main/scala/com/twitter/util)
+Report of old coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/develop/util-core/src/main/scala/com/twitter)
 
-Report of new coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/tests/util-core/src/main/scala/com/twitter/util)
+Report of new coverage: [Link](https://codecov.io/gh/stevensdavid/twitter-util/tree/tests/util-core/src/main/scala/com/twitter)
 
 Test cases added:
 

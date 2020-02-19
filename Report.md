@@ -416,6 +416,31 @@ def parse(s: String): Duration = {
 
 ![Old detach](old-detach-felix.jpg)
 
+#### Branches
+- state is `WaitQueue`. This means that the Promise is queued.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Interruptible`. This means that the Promise is unsatisfied and has
+  a interrupt handler attached to it.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Transforming`. This means that the Promise is unsatisfied and 
+  forwards interrupts to another Promise.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Interrupted`. This means that the Promise is unsatisfied and has
+  been interrupted by some signal.
+  - Try to detach the promise
+    - If unsuccessfull (notice the negation), retry detach
+    - Else return whether or not the promise is still in the queue 
+- state is `Try`. This means that the Promise has been satisfied and has a 
+  result. We run the callback function.
+- state is `Promise`. This means that the Promise is linked to another Promise.
+  We try to detach the other Promise.
+
 ## Coverage
 
 ### Tools

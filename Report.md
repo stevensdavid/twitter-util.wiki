@@ -424,6 +424,8 @@ its output?
 ### Evaluation
 
 1. How detailed is your coverage measurement?
+It is quite rudimentary, as it only prints a list of the branches and whether or not they were reached during execution of the tests. However, for what it's worth, it does quite clearly show which branches are managed to be reached, and it corresponds quite well to the external tool (`codecov`) that we used as well. It does, however, have a couple of problems which will be documented below. 
+
 
 2. What are the limitations of your own tool?
 One of the limitations of our tool is that we decided to keep our tests and the print showing the total coverage in function in the corresponding testFile for each of the functions (i.e. if a function in `Promise.scala` was to be tested, that test, as well as the print of the coverage of the function would reside in `PromiseTest.scala`). This led to issues for functions tested in tests outside of the designated testFile, as the order of tests ran then would matter. For example, if branch `6` in a function in `Promise.scala` wasn't reached from a test inside of `PromiseTest.scala`, but from a test in `otherTest.scala`, then our tool wouldn't neccessarily catch that.    
@@ -488,6 +490,45 @@ def floor(increment: Duration): This = (this, increment) match {
 ```
 #### plan
 There are lots of condition matching in this function. In order to reduce the complexity, it is necessary to refactor this function by splitting the condition matching in each "case" into new functions outside the original one. Besides, splitting seperated functions for condition matching can help users to know what is the purpose of the condition. For example, in the condition that num.isZero and ns.isZero, the signature of the seperated function can be "zeroTime" to show the meaning and purpose of this condition. This can increase readability of this function. The potential drawback is that parameters of seperated functions need to be passed every time when the floor function is called, this may lead to extra memory usage.
+
+### raise
+```scala
+  @tailrec final def raise(intr: Throwable): Unit = state match {
+    case waitq: WaitQueue[A] =>
+      if (!cas(waitq, new Interrupted(waitq, intr)))
+        raise(intr)
+
+    case s: Interruptible[A] =>
+      if (!cas(s, new Interrupted(s.waitq, intr))) raise(intr)
+      else {
+        if (!UseLocalInInterruptible)
+          s.handler.applyOrElse(intr, Promise.AlwaysUnit)
+        else {
+          val current = Local.save()
+          if (current ne s.saved)
+            Local.restore(s.saved)
+          try s.handler.applyOrElse(intr, Promise.AlwaysUnit)
+          finally Local.restore(current)
+        }
+      }
+
+    case s: Transforming[A] =>
+      if (!cas(s, new Interrupted(s.waitq, intr))) raise(intr)
+      else {
+        s.other.raise(intr)
+      }
+
+    case s: Interrupted[A] =>
+      if (!cas(s, new Interrupted(s.waitq, intr)))
+        raise(intr)
+
+    case _: Try[A] /* Done */ => () // nothing to do, as its already satisfied.
+
+    case p: Promise[A] /* Linked */ => p.raise(intr)
+  
+```
+
+The function raise uses pattern matching as a first braching tool then rely on if statments. The orginal CCN is 13. By extracting line 682-693 (bellow "case s: Interruptible[A]") to its own function would decrase the edges from 40 down to 30 and the nodes from 28 to 21. The new CCN at this point wolud be 10. Furthermore same procedure can be used for line 696-699 (bellow "case s: Transforming[A]"). The end result wolud be 24 edges and 19 nodes making a CCN of 7. Lowring the CCN by 46%.
 
 ### parse
 Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 

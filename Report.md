@@ -14,9 +14,13 @@
     - [Other functions](#other-functions)
       - [resizeIfNeeded](#resizeifneeded)
       - [ipToOptionInt](#iptooptionint)
+        - [Branches](#branches-4)
       - [setInterruptHandler](#setinterrupthandler)
+        - [Branches](#branches-5)
       - [collect](#collect)
+        - [Branches](#branches-6)
       - [Buf.equals](#bufequals)
+        - [Branches](#branches-7)
   - [Coverage](#coverage)
     - [Tools](#tools)
     - [DIY](#diy)
@@ -26,7 +30,7 @@
     - [floor](#floor-1)
       - [plan](#plan)
     - [raise](#raise-1)
-      - [Branches](#branches-4)
+      - [Branches](#branches-8)
     - [parse](#parse-1)
     - [continue (David Stevens)](#continue-david-stevens)
       - [Plan](#plan-1)
@@ -558,12 +562,193 @@ If increasing the size causes the buffer size to overflow, but the contents will
 the size is scaled back to requiredSize.
 
 #### ipToOptionInt
+```scala
+  def ipToOptionInt(ip: String): Option[Int] = {
+    // Fast IPv4 address to integer.  This is fast because it avoids split,
+    // regular expressions, and String.toInt, which can throw an exception.
+    val funcName = "ipToOptionInt"
+    CoverageChecker.initialize(funcName, 8)
+    val dot1 = ip.indexOf('.')
+    if (dot1 <= 0) {
+      CoverageChecker.reached(funcName, 0)
+      return None
+    }
+    val dot2 = ip.indexOf('.', dot1 + 1)
+    if (dot2 == -1) {
+      CoverageChecker.reached(funcName, 1)
+      return None
+    }
+    val dot3 = ip.indexOf('.', dot2 + 1)
+    if (dot3 == -1) {
+      CoverageChecker.reached(funcName, 2)
+      return None
+    }
+    val num1 = ipv4DecimalToInt(ip.substring(0, dot1))
+    if (num1 < 0) {
+      CoverageChecker.reached(funcName, 3)
+      return None
+    }
+    val num2 = ipv4DecimalToInt(ip.substring(dot1 + 1, dot2))
+    if (num2 < 0) {
+      CoverageChecker.reached(funcName, 4)
+      return None
+    }
+    val num3 = ipv4DecimalToInt(ip.substring(dot2 + 1, dot3))
+    if (num3 < 0) {
+      CoverageChecker.reached(funcName, 5)
+      return None
+    }
+    val num4 = ipv4DecimalToInt(ip.substring(dot3 + 1))
+    if (num4 < 0) {
+      CoverageChecker.reached(funcName, 6)
+      return None
+    }
+    CoverageChecker.reached(funcName, 7)
+    Some((num1 << 24) | (num2 << 16) | (num3 << 8) | num4)
+  }
+```
+
+The purpose of this function is to parse a `String` representing an IP Address and returning the Integer representation for it, if there is one.
+
+##### Branches
+- if there is no first dot (`"."`) in the `String`, return `None`
+- if there is no second dot (`"."`) in the `String`, return `None`
+- if there is no third dot (`"."`) in the `String`, return `None`
+- if the section of the `String` from idx `0` to idx `dot1` does not corresond to a number larger than 0 return `None`
+- if the section of the `String` from idx `dot1` to idx `dot2` does not corresond to a number larger than or equal to 0 return `None`
+- if the section of the `String` from idx `dot2` to idx `dot3` does not corresond to a number larger than or equal to 0 return `None`
+- if the section of the `String` from idx `dot3` to the end of the `String` does not corresond to a number larger than or equal to 0 return `None`
+- return the `Integer` representation for the IP Address
 
 #### setInterruptHandler
+```scala
+/**
+  * (Re)sets the interrupt handler. There is only
+  * one active interrupt handler.
+  *
+  * @param f the new interrupt handler
+  */
+@tailrec
+final def setInterruptHandler(f: PartialFunction[Throwable, Unit]): Unit = state match {
+  case waitq: WaitQueue[A] =>
+    if (!cas(waitq, new Interruptible(waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Interruptible[A] =>
+    if (!cas(s, new Interruptible(s.waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Transforming[A] =>
+    if (!cas(s, new Interruptible(s.waitq, f, Local.save())))
+      setInterruptHandler(f)
+
+  case s: Interrupted[A] =>
+    f.applyOrElse(s.signal, Promise.AlwaysUnit)
+
+  case _: Try[A] /* Done */ => // ignore
+
+  case p: Promise[A] /* Linked */ => p.setInterruptHandler(f)
+}
+```
+The method should set the interrupt handler of a Promise to the given function.
+
+##### Branches
+- We match the state of the promise
+  - The promise is queued
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler.
+  - The promise is Interruptible
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler. This will replace the old handler.
+  - The promise is Transforming.
+    - If the state has been changed while sleeping, we retry
+    - If the state has not been changed, we change the state to be an Interruptible with the specified handler.
+  - The promise is Interrupted.
+    - We apply the interrupt handler to the interrupt that is waiting to be handled.
+  - The promise is finished (Try). We do nothing
+  - The promise is Promise. We apply the interrupt handler to the linked promise.
 
 #### collect
+```scala
+def collect(prefix: String, config: Config[_]): Unit = {
+  if (!alreadyVisited.contains(config)) {
+    alreadyVisited += config
+    val nullaryMethods = config.getClass.getMethods.toSeq filter { _.getParameterTypes.isEmpty }
+    val syntheticTermNames: Set[String] = {
+      val configSymbol = mirror.reflect(config).symbol
+      val configMembers = configSymbol.toType.members
+      configMembers.iterator.collect {
+        case symbol if symbol.isTerm && symbol.isSynthetic =>
+          symbol.name.decodedName.toString
+      }.toSet
+    }
+    for (method <- nullaryMethods) {
+      val name = method.getName
+      val rt = method.getReturnType
+      if (name != "required" &&
+        name != "optional" &&
+        !syntheticTermNames.contains(name) && // no loops, no compiler generated methods!
+        interestingReturnTypes.exists(_.isAssignableFrom(rt))) {
+        method.invoke(config) match {
+          case Unspecified =>
+            buf += (prefix + name)
+          case specified: Specified[_] =>
+            specified match {
+              case Specified(sub: Config[_]) =>
+                collect(prefix + name + ".", sub)
+              case Specified(Some(sub: Config[_])) =>
+                collect(prefix + name + ".", sub)
+              case _ =>
+            }
+          case sub: Config[_] =>
+            collect(prefix + name + ".", sub)
+          case Some(sub: Config[_]) =>
+            collect(prefix + name + ".", sub)
+          case _ =>
+        }
+      }
+    }
+  }
+}
+```
+The purpose of this function is to be a helper method that collects all missing 
+fields in the overarching `missingValues` function that is supposed to check if
+any fields marked as `Required` are unspecified. This is part of the `Config` 
+class.
+
+##### Branches
+- The config has already been handled. The method should exit.
+- The config has not already been handled.
+  - If the symbol that is a member of the configuration is a term and synthetic,
+    it is added to the set `syntheticTermNames`. This is done to identify all 
+    members that should be handled specially.
+  - The nullary methods are iterated over (including fields). 
+    - The name is not required, optional, has not been visited before, and has a
+      non-trivial return type
+      - We match on the result of invoking the method
+        - The result is unspecified. This means that the field is missing. It
+          should be added to the outer buffer of missing fields.
+        - The result is specified
+          - We match on the type of value
+            - The value is a specified subconfig. We recurse to the subconfig.
+            - The value is a specified subconfig that has been wrapped in a 
+              monad. We unwrap it and recurse to the subconfig.
+            - Else, we ignore it.
+        - The result is a subconfiguration. We recurse to the subconfig.
+        - The value is a specified subconfig that has been wrapped in a 
+          monad. We unwrap it and recurse to the subconfig.
+        - Else, we ignore it.
+  -  Else we continue to the next member
 
 #### Buf.equals
+This method has one parameter of an Any data type, returns a Boolean and is used to compare two different Bufs with each-other. If they are equal to each other then a value of true will be returned and false if not. It can be considered complex since it has quite a lot of if statements and instances of pattern matching.
+
+#####  Branches
+- case otherBuf: if the two Bufs has the same length then match
+  - case Composite: matches on Composite
+    - if (buf.get(byteIdx) != otherB.get(otherByteIdx)): if the bytes of the two different Bufs differ then return false
+  - case_: default match if not Composite
+- case_: if the two Bufs has different lengths then return false
 
 ## Coverage
 

@@ -403,6 +403,28 @@ git diff ...
 
 ## Refactoring
 
+### floor
+The floor function in its current state is:
+```scala
+/**
+ * Rounds down to the nearest multiple of the given duration.  For example:
+ * 127.seconds.floor(1.minute) => 2.minutes.  Taking the floor of a
+ * Time object with duration greater than 1.hour can have unexpected
+ * results because of timezones.
+ */
+def floor(increment: Duration): This = (this, increment) match {
+  case (num, ns) if num.isZero && ns.isZero => ops.Undefined
+  case (num, ns) if num.isFinite && ns.isZero =>
+    if (num.inNanoseconds < 0) ops.Bottom else ops.Top
+  case (num, denom) if num.isFinite && denom.isFinite =>
+    ops.fromNanoseconds((num.inNanoseconds / denom.inNanoseconds) * denom.inNanoseconds)
+  case (self, n) if n.isFinite => self
+  case (_, _) => ops.Undefined
+}
+```
+#### plan
+There are lots of condition matching in this function. In order to reduce the complexity, it is necessary to refactor this function by splitting the condition matching in each "case" into new functions outside the original one. Besides, splitting seperated functions for condition matching can help users to know what is the purpose of the condition. For example, in the condition that num.isZero and ns.isZero, the signature of the seperated function can be "zeroTime" to show the meaning and purpose of this condition. This can increase readability of this function. The potential drawback is that parameters of seperated functions need to be passed every time when the floor function is called, this may lead to extra memory usage.
+
 ### parse
 Since there is a lot of pattern matching in this method, some of the code could be broken down into smaller pieces. The first part of my plan would be to refactor lines 235 to 255. This part matches against the type of unit, either special values as they are called or units of time such as: days, hours, minutes and so on. This matching could be placed in a separate method. The second part of the plan would be to refactor the matching for the signStr (lines 257 - 274). This part of the code determines if the unit of time should be negative, positive or if a sign is missing. Doing all this would result in that the parse method would be easier to understand. 
 

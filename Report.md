@@ -16,6 +16,7 @@
          2. [ipToOptionInt](#iptooptionint)
          3. [setInterruptHandler](#setinterrupthandler)
          4. [collect](#collect)
+            1. [Branches](#branches-4)
          5. [Buf.equals](#bufequals)
    4. [Coverage](#coverage)
       1. [Tools](#tools)
@@ -26,7 +27,7 @@
       1. [floor](#floor-1)
          1. [plan](#plan)
       2. [raise](#raise-1)
-         1. [Branches](#branches-4)
+         1. [Branches](#branches-5)
       3. [parse](#parse-1)
       4. [continue (David Stevens)](#continue-david-stevens)
          1. [Plan](#plan-1)
@@ -499,6 +500,76 @@ The purpose of this function is to parse a `String` representing an IP Address a
 #### setInterruptHandler
 
 #### collect
+```scala
+def collect(prefix: String, config: Config[_]): Unit = {
+  if (!alreadyVisited.contains(config)) {
+    alreadyVisited += config
+    val nullaryMethods = config.getClass.getMethods.toSeq filter { _.getParameterTypes.isEmpty }
+    val syntheticTermNames: Set[String] = {
+      val configSymbol = mirror.reflect(config).symbol
+      val configMembers = configSymbol.toType.members
+      configMembers.iterator.collect {
+        case symbol if symbol.isTerm && symbol.isSynthetic =>
+          symbol.name.decodedName.toString
+      }.toSet
+    }
+    for (method <- nullaryMethods) {
+      val name = method.getName
+      val rt = method.getReturnType
+      if (name != "required" &&
+        name != "optional" &&
+        !syntheticTermNames.contains(name) && // no loops, no compiler generated methods!
+        interestingReturnTypes.exists(_.isAssignableFrom(rt))) {
+        method.invoke(config) match {
+          case Unspecified =>
+            buf += (prefix + name)
+          case specified: Specified[_] =>
+            specified match {
+              case Specified(sub: Config[_]) =>
+                collect(prefix + name + ".", sub)
+              case Specified(Some(sub: Config[_])) =>
+                collect(prefix + name + ".", sub)
+              case _ =>
+            }
+          case sub: Config[_] =>
+            collect(prefix + name + ".", sub)
+          case Some(sub: Config[_]) =>
+            collect(prefix + name + ".", sub)
+          case _ =>
+        }
+      }
+    }
+  }
+}
+```
+The purpose of this function is to be a helper method that collects all missing 
+fields in the overarching `missingValues` function that is supposed to check if
+any fields marked as `Required` are unspecified. This is part of the `Config` 
+class.
+
+##### Branches
+- The config has already been handled. The method should exit.
+- The config has not already been handled.
+  - If the symbol that is a member of the configuration is a term and synthetic,
+    it is added to the set `syntheticTermNames`. This is done to identify all 
+    members that should be handled specially.
+  - The nullary methods are iterated over (including fields). 
+    - The name is not required, optional, has not been visited before, and has a
+      non-trivial return type
+      - We match on the result of invoking the method
+        - The result is unspecified. This means that the field is missing. It
+          should be added to the outer buffer of missing fields.
+        - The result is specified
+          - We match on the type of value
+            - The value is a specified subconfig. We recurse to the subconfig.
+            - The value is a specified subconfig that has been wrapped in a 
+              monad. We unwrap it and recurse to the subconfig.
+            - Else, we ignore it.
+        - The result is a subconfiguration. We recurse to the subconfig.
+        - The value is a specified subconfig that has been wrapped in a 
+          monad. We unwrap it and recurse to the subconfig.
+        - Else, we ignore it.
+  -  Else we continue to the next member
 
 #### Buf.equals
 

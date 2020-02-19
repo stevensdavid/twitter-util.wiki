@@ -392,7 +392,7 @@ def parse(s: String): Duration = {
 
 ### Tools
 > Document your experience in using a "new"/different coverage tool.
-
+> 
 > How well was the tool documented? Was it possible/easy/difficult to
 > integrate it with your build environment?
 
@@ -409,18 +409,31 @@ have not been able to diagnose why this is the case.
 
 ### DIY
 
-git diff develop..
-Show a patch (or link to a branch) that shows the instrumented code to
-gather coverage measurements.
+> Show a patch (or link to a branch) that shows the instrumented code to
+> gather coverage measurements.
+> 
+> The patch is probably too long to be copied here, so please add
+> the git command that is used to obtain the patch instead:
 
-The patch is probably too long to be copied here, so please add
-the git command that is used to obtain the patch instead:
+`git show 4c68e38ffa5eee891e206a296ab8aef2cb82a22b` to see the tool itself, 
+`git diff develop...code-coverage` to see the complete diff.
 
-git diff ...
+> What kinds of constructs does your tool support, and how accurate is
+> its output?
 
-What kinds of constructs does your tool support, and how accurate is
-its output?
+It supports any construct where a statement can be inserted. This means that it
+does not support for instance the Scala ternary operator, as it requires that
+the branches contain a single statement. The output is completely accurate to
+a given execution. 
 
+Supported constructs include, but are not limited to:
+- if/else
+- try/catch
+- match: case
+- while
+- recursive execution
+- for-loops
+  
 ### Evaluation
 
 1. How detailed is your coverage measurement?

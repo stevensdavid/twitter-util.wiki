@@ -139,9 +139,22 @@ def floor(increment: Duration): This = (this, increment) match {
 5. Is the documentation clear w.r.t. all the possible outcomes?
    * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
 
-![Fleix graph](felix_floor.jpg)
+![Felix graph](felix_floor.jpg)
 ![Tommy graph](tommy_floor.jpg)
 
+#### Branches
+- Both the time(`num`) and duration(`ns`) is 0
+  - Time is undefined 
+- The time is finite, and the duration is 0
+  - The time in nano second is below zero
+    - Time is set to a value smaller than any other time
+    - Time is set to a value larger than any other time (infinity)
+- The normal case where both values are finite and non zero
+  - Time is the nearest multiple of the given duration (`denom`)
+- `self` is infinite and `n` finite
+  - Time is `self`, i.e. infinite
+- Default case
+  - Time is undefined
 
 ### continue
 ```scala
@@ -285,6 +298,21 @@ def parse(s: String): Duration = {
      what all pattern matching does.
 
 ![Mengjin graph](mengjin_parse.jpg)
+![Kristoffer's graph](krisgun_parse.jpg)
+
+#### Branches
+- case FullDurationRegex: checks if the inputted string matches the regex 
+  - case "top": Checks if the Duration is of the special value Top
+  - case "bottom": Checks if the Duration is of the special value Bottom
+  - case "undefined": Checks if the Duration is of the special value Undefined
+  - case _: handles the case when the Duration is not of a special value
+    - case Some(t): checks if the unit is one of the specified "timeUnits"
+    - case None: throws an Exception when an invalid unit is in the input String
+  - case "-": checks if the sign is a "-" then sets the Duration to negative
+  - case "" if i > 0: if this is not the first part of the inputed String then there has to be a sign part of the sub-string.
+  - case _: the default case which makes the Duration positive 
+
+- case _: Throws Exception when string doesn't match regex 
 
 ### raise
 ```scala

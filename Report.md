@@ -298,6 +298,21 @@ def parse(s: String): Duration = {
      what all pattern matching does.
 
 ![Mengjin graph](mengjin_parse.jpg)
+![Kristoffer's graph](krisgun_parse.jpg)
+
+#### Branches
+- case FullDurationRegex: checks if the inputted string matches the regex 
+  - case "top": Checks if the Duration is of the special value Top
+  - case "bottom": Checks if the Duration is of the special value Bottom
+  - case "undefined": Checks if the Duration is of the special value Undefined
+  - case _: handles the case when the Duration is not of a special value
+    - case Some(t): checks if the unit is one of the specified "timeUnits"
+    - case None: throws an Exception when an invalid unit is in the input String
+  - case "-": checks if the sign is a "-" then sets the Duration to negative
+  - case "" if i > 0: if this is not the first part of the inputed String then there has to be a sign part of the sub-string.
+  - case _: the default case which makes the Duration positive 
+
+- case _: Throws Exception when string doesn't match regex 
 
 ### raise
 ```scala
@@ -405,7 +420,7 @@ def parse(s: String): Duration = {
 
 ### Tools
 > Document your experience in using a "new"/different coverage tool.
-
+> 
 > How well was the tool documented? Was it possible/easy/difficult to
 > integrate it with your build environment?
 
@@ -422,18 +437,31 @@ have not been able to diagnose why this is the case.
 
 ### DIY
 
-git diff develop..
-Show a patch (or link to a branch) that shows the instrumented code to
-gather coverage measurements.
+> Show a patch (or link to a branch) that shows the instrumented code to
+> gather coverage measurements.
+> 
+> The patch is probably too long to be copied here, so please add
+> the git command that is used to obtain the patch instead:
 
-The patch is probably too long to be copied here, so please add
-the git command that is used to obtain the patch instead:
+`git show 4c68e38ffa5eee891e206a296ab8aef2cb82a22b` to see the tool itself, 
+`git diff develop...code-coverage` to see the complete diff.
 
-git diff ...
+> What kinds of constructs does your tool support, and how accurate is
+> its output?
 
-What kinds of constructs does your tool support, and how accurate is
-its output?
+It supports any construct where a statement can be inserted. This means that it
+does not support for instance the Scala ternary operator, as it requires that
+the branches contain a single statement. The output is completely accurate to
+a given execution. 
 
+Supported constructs include, but are not limited to:
+- if/else
+- try/catch
+- match: case
+- while
+- recursive execution
+- for-loops
+  
 ### Evaluation
 
 1. How detailed is your coverage measurement?

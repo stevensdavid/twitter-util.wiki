@@ -273,7 +273,7 @@ def parse(s: String): Duration = {
    * Did all tools/methods get the same result?
      * Lizard got 14, but Meng-Jin got 7 and Kristoffer got 2 in hand calculations.
    * Are the results clear?
-     * Not really clear bacause our hand calculations differ a lot from Lizard's result.
+     * Not really clear because our hand calculations differ a lot from Lizard's result.
 2. Are the functions just complex, or also long?
    * The function is complex in the sense that there is a lot of pattern matching, but it is also quite long (55 lines).
 2. What is the purpose of the functions?
@@ -402,6 +402,7 @@ def parse(s: String): Duration = {
    * No, there is very limited documentation for this function
 
 ![Old detach](old-detach-felix.jpg)
+![Kristoffer's detach](krisgun_detach.jpg)
 
 ## Coverage
 

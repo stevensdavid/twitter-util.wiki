@@ -17,12 +17,12 @@
          3. [setInterruptHandler](#setinterrupthandler)
          4. [collect](#collect)
          5. [Buf.equals](#bufequals)
-         6. [Coverage](#coverage)
-      7. [Tools](#tools)
-      8. [DIY](#diy)
-      9. [Evaluation](#evaluation)
-      10. [Coverage improvement](#coverage-improvement)
-   4. [Refactoring](#refactoring)
+   4. [Coverage](#coverage)
+      1. [Tools](#tools)
+      2. [DIY](#diy)
+      3. [Evaluation](#evaluation)
+      4. [Coverage improvement](#coverage-improvement)
+   5. [Refactoring](#refactoring)
       1. [floor](#floor-1)
          1. [plan](#plan)
       2. [raise](#raise-1)
@@ -492,7 +492,7 @@ def parse(s: String): Duration = {
 
 #### Buf.equals
 
-#### Coverage
+## Coverage
 
 ### Tools
 > Document your experience in using a "new"/different coverage tool.

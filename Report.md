@@ -139,9 +139,22 @@ def floor(increment: Duration): This = (this, increment) match {
 5. Is the documentation clear w.r.t. all the possible outcomes?
    * The documentation is quite straightforward, not a lot to miss incorporate. There is really no need for documenting each branch.
 
-![Fleix graph](felix_floor.jpg)
+![Felix graph](felix_floor.jpg)
 ![Tommy graph](tommy_floor.jpg)
 
+#### Branches
+- Both the time(`num`) and duration(`ns`) is 0
+  - Time is undefined 
+- The time is finite, and the duration is 0
+  - The time in nano second is below zero
+    - Time is set to a value smaller than any other time
+    - Time is set to a value larger than any other time (infinity)
+- The normal case where both values are finite and non zero
+  - Time is the nearest multiple of the given duration (`denom`)
+- `self` is infinite and `n` finite
+  - Time is `self`, i.e. infinite
+- Default case
+  - Time is undefined
 
 ### continue
 ```scala

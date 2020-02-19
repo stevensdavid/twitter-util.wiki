@@ -489,6 +489,7 @@ def parse(s: String): Duration = {
 #### ipToOptionInt
 The purpose of this function is to parse a `String` representing an IP Address and returning the Integer representation for it, if there is one.
 
+##### Branches
 - if there is no first dot (`"."`) in the `String`, return `None`
 - if there is no second dot (`"."`) in the `String`, return `None`
 - if there is no third dot (`"."`) in the `String`, return `None`

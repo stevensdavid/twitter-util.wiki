@@ -358,11 +358,21 @@ def parse(s: String): Duration = {
 ## Coverage
 
 ### Tools
+> Document your experience in using a "new"/different coverage tool.
 
-Document your experience in using a "new"/different coverage tool.
+> How well was the tool documented? Was it possible/easy/difficult to
+> integrate it with your build environment?
 
-How well was the tool documented? Was it possible/easy/difficult to
-integrate it with your build environment?
+We used codecov.io as it is what was used by Twitter in the source repository.
+It was well documented and had an easy startup process, with clear and simple
+integration towards Travis CI. This was made even easier for us in particular,
+as Twitter had already set up a Travis configuration file. The integration that
+was necessary was therefore strictly on the codecov.io website, authorizing it
+as a GitHub app.
+
+However, the tool was a bit flakey. On nearly ever PR, codecov reported coverage
+changes in files that were not touched by the PR. This is very strange, and we
+have not been able to diagnose why this is the case.
 
 ### DIY
 

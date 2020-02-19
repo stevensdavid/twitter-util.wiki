@@ -38,6 +38,7 @@
       - [Performed refactoring](#performed-refactoring)
     - [detach (Felix Luthman)](#detach-felix-luthman)
       - [Plan](#plan-2)
+  - [Pull request](#pull-request)
 
 
 # Report for assignment 3
@@ -1025,4 +1026,7 @@ Old:
 ![Old detach](old-detach-felix.jpg)
 New:
 ![new detach](new-detach-felix.jpg)
+
+## Pull Request
+The link for the proposed pull request to the original repo is: [Link](https://github.com/twitter/util/pull/265)
 
